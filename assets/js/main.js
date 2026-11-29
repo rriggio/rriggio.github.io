@@ -91,6 +91,33 @@
     empty.classList.toggle('d-none', activeVisible !== 0);
   }
 
+  // ---- Derive all publication counts from the DOM on load ----
+  // (so adding/removing an entry in index.html is enough; no hand-edited numbers)
+  function initCounts() {
+    var total = 0;
+    panes.forEach(function (id) {
+      var pane = document.getElementById(id);
+      if (!pane) return;
+      var n = pane.querySelectorAll('.pub').length;
+      total += n;
+      var badge = document.querySelector('[data-count="' + id + '"]');
+      if (badge) badge.textContent = n;
+      // continuous numbering across year groups within a tab
+      var next = 1;
+      pane.querySelectorAll('ol.pub-list').forEach(function (ol) {
+        ol.setAttribute('start', next);
+        next += ol.querySelectorAll(':scope > .pub').length;
+      });
+      pane.querySelectorAll('.year-group').forEach(function (g) {
+        var b = g.querySelector('.year-label .badge');
+        if (b) b.textContent = g.querySelectorAll('.pub').length;
+      });
+    });
+    var t = document.getElementById('pubTotal');
+    if (t) t.textContent = total;
+  }
+  initCounts();
+
   if (input) {
     input.addEventListener('input', filter);
     document.querySelectorAll('#pubTabs button').forEach(function (b) {
